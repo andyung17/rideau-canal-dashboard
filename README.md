@@ -11,8 +11,12 @@
 
 ### Features
 
+The Rideau Canal Dashboard is a dashboard that **automatically** pulls the newest information from CosmosDB about the three locations where the sensors are located (Dow's Lake, Fifth Avenue, and NAC). It has a refresh now feature to allow users to update metrics on demand with cards and charts to display key information about the sensors. Charts showcase the 60 minute interval of a sensor ice thickness and surface temperature with data point values able to be inspected. The skating condition is displayed based on the least safe condition from the three locations.
 
 ### Technologies Used
+
+- 
+- ChartJS
 
 ## Prerequisites
 
@@ -21,6 +25,8 @@
 ## Configuration
 
 ## API Endpoints
+
+GET `/api/health`
 
 ## Deployment to Azure App Service
 

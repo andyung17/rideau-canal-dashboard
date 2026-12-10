@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rideau Canal Skateway - Live Conditions</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Rideau Canal Skateway</h1>
+      <p class="subtitle">Live skating conditions from three sensor locations</p>
+    </div>
+    <div class="refresh">
+      <span id="updated" class="muted">Loading&hellip;</span>
+      <span id="countdown" class="muted"></span>
+      <button id="refresh-btn" type="button">Refresh now</button>
+    </div>
+  </header>
+
+  <!-- Banners: filled in by app.js only when relevant -->
+  <div id="banners" class="banners" role="status"></div>
+
+  <main id="main">
+    <!-- Overall system status (the one headline figure) -->
+    <section id="overall" class="overall" aria-live="polite" aria-label="Overall skating conditions"></section>
+
+    <!-- One card per sensor location -->
+    <section id="cards" class="cards" aria-label="Conditions by location"></section>
+
+    <!-- Last-hour trend charts -->
+    <section class="charts" aria-label="Trends over the last hour">
+      <article class="chart-card">
+        <h2>Ice thickness, last hour</h2>
+        <p class="muted">Average per 5-minute window (cm)</p>
+        <div class="chart-box"><canvas id="chart-ice" role="img"
+            aria-label="Line chart of average ice thickness by location over the last hour. A data table follows."></canvas>
+        </div>
+        <p class="chart-empty muted" id="empty-ice" hidden>No readings in the last hour.</p>
+        <details class="table-view" id="table-ice">
+          <summary>View data as table</summary>
+          <div class="table-wrap"></div>
+        </details>
+      </article>
+
+      <article class="chart-card">
+        <h2>Surface temperature, last hour</h2>
+        <p class="muted">Average per 5-minute window (&deg;C)</p>
+        <div class="chart-box"><canvas id="chart-temp" role="img"
+            aria-label="Line chart of average surface temperature by location over the last hour. A data table follows."></canvas>
+        </div>
+        <p class="chart-empty muted" id="empty-temp" hidden>No readings in the last hour.</p>
+        <details class="table-view" id="table-temp">
+          <summary>View data as table</summary>
+          <div class="table-wrap"></div>
+        </details>
+      </article>
+    </section>
+  </main>
+
+  <footer class="footer muted">
+    Safe: ice &ge; 30&nbsp;cm and surface &le; -2&nbsp;&deg;C &middot; Caution: ice &ge; 25&nbsp;cm and surface &le;
+    0&nbsp;&deg;C &middot; Unsafe: anything else.
+    Times are shown in your local time zone.
+  </footer>
+
+  <script src="/vendor/chart.js/chart.umd.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>
