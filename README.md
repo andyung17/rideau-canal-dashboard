@@ -15,10 +15,19 @@ The Rideau Canal Dashboard is a dashboard that **automatically** pulls the newes
 
 ### Technologies Used
 
-- 
-- ChartJS
+| Part | Technology |
+| --- | --- |
+| Backend | Node.js, Express |
+| Database SDK | `@azure/cosmos` |
+| Frontend | HTML, CSS, vanilla JavaScript, Chart.js 4 |
+| Data source | Azure Cosmos DB |
+| Hosting | Azure App Service (Linux, Node.js) |
 
 ## Prerequisites
+
+- Node.js 18 or newer and npm
+- An Azure Cosmos DB account with database `RideauCanalDB` and container `SensorAggregations` (partition key `/location`)
+- The Cosmos DB endpoint and primary key
 
 ## Installation
 
