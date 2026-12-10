@@ -204,3 +204,8 @@ Test Run
 
 ## Acknowledgements
 - Had AI help create the tables, frontend, server, and helper files
+
+## References
+- https://azurecosmosdb.github.io/labs/dotnet/labs/03-querying_in_azure_cosmosdb.html
+- https://learn.microsoft.com/en-us/azure/cosmos-db/quickstart-nodejs?pivots=programming-language-ts
+- https://learn.microsoft.com/en-us/azure/cosmos-db/sdk-nodejs
