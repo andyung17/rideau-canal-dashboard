@@ -1,23 +1,8 @@
 "use strict";
 
-/**
- * Rideau Canal dashboard - front end.
- *
- * Every REFRESH_SECONDS the page asks the backend for:
- *   GET /api/latest   -> newest 5-minute window per location + overall status
- *   GET /api/history  -> last hour of windows, used for the two trend charts
- * and redraws the overall banner, the location cards, the charts and the tables.
- *
- * Text from the API is always inserted with textContent (never innerHTML), so a
- * strange location name or value can't inject markup.
- */
-
 const REFRESH_SECONDS = 30;
 const HISTORY_MINUTES = 60;
 
-// ------------------------------------------------------------------ status look-up
-
-// Icon + label always travel together so status never relies on color alone.
 const STATUS = {
   Safe: {
     cls: "safe",
@@ -45,7 +30,6 @@ const STATUS = {
   },
 };
 
-// Static, trusted SVG strings (no API data in here): circle+check, triangle+!, diamond+x, circle+?
 function statusIcon(status) {
   const s = STATUS[status] || STATUS.Unknown;
   const shapes = {
@@ -61,8 +45,6 @@ function statusIcon(status) {
   return wrap;
 }
 
-// ------------------------------------------------------------------ small helpers
-
 const $ = (id) => document.getElementById(id);
 
 function el(tag, className, text) {
@@ -72,7 +54,6 @@ function el(tag, className, text) {
   return node;
 }
 
-/** Format a number with fixed decimals, or an em dash when the value is missing. */
 function fmt(value, digits = 1) {
   return Number.isFinite(value) ? value.toFixed(digits) : "—";
 }
@@ -88,8 +69,6 @@ async function getJson(url) {
 
 const cssVar = (name) =>
   getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-
-// ------------------------------------------------------------------ banners
 
 function showBanners({ mode, offline, error }) {
   const box = $("banners");
@@ -122,9 +101,6 @@ function showBanners({ mode, offline, error }) {
   }
 }
 
-// ------------------------------------------------------------------ overall status
-
-// One short piece of advice per overall status, added to the sentence under the headline.
 const ADVICE = {
   Safe: "",
   Caution: " Skate with caution.",
@@ -132,7 +108,6 @@ const ADVICE = {
   Unknown: "",
 };
 
-/** ["A"] -> "A", ["A","B"] -> "A and B", ["A","B","C"] -> "A, B and C" */
 function joinNames(parts) {
   if (parts.length <= 1) return parts.join("");
   return `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
@@ -146,7 +121,6 @@ function renderOverall(latest) {
   box.replaceChildren();
   box.className = `overall ${STATUS[status].cls}`; // colors the left edge by status
 
-  // Explain the headline: name every location that isn't plainly Safe.
   const notSafe = latest.locations
     .filter((l) => l.safetyStatus !== "Safe")
     .map(
@@ -157,7 +131,6 @@ function renderOverall(latest) {
     ? `${joinNames(notSafe)}.${ADVICE[status]}`
     : STATUS.Safe.text;
 
-  // Headline: icon + label + status word
   const text = el("div");
   text.append(
     el("div", "label", "Overall skating conditions"),
@@ -181,8 +154,6 @@ function renderOverall(latest) {
   box.append(main, el("div", "detail", detail), counts);
 }
 
-// ------------------------------------------------------------------ location cards
-
 function range(min, max) {
   return Number.isFinite(min) && Number.isFinite(max)
     ? `${fmt(min)} to ${fmt(max)}`
@@ -198,7 +169,6 @@ function stat(label, value, unit) {
   return wrap;
 }
 
-/** Tiny trend line of the last hour's average ice thickness, in the location's chart color. */
 function sparkline(series, slot) {
   const NS = "http://www.w3.org/2000/svg";
   const W = 240,
@@ -256,7 +226,7 @@ function renderCards(latest, history) {
       return;
     }
 
-    // Headline number: average ice thickness for the newest window
+    // average ice thickness for the newest window
     const big = el("div", "big");
     big.append(
       el("span", "num", fmt(loc.avgIceThickness)),
@@ -303,9 +273,7 @@ function renderCards(latest, history) {
   });
 }
 
-// ------------------------------------------------------------------ charts
-
-// The two charts. Thresholds come from the assignment's safety rules.
+// The two charts from the requirements
 const CHARTS = {
   ice: {
     canvas: "chart-ice",
@@ -333,12 +301,12 @@ const CHARTS = {
   },
 };
 
-// Different marker shapes per location as a second channel besides color.
+// Different marker shapes per location as a second channel besides color
 const POINT_STYLES = ["circle", "rectRounded", "triangle"];
 
 const charts = {}; // key -> Chart instance
 
-// Thin vertical line that follows the hovered X position.
+// Thin vertical line that follows the hovered X position
 const crosshairPlugin = {
   id: "crosshair",
   afterDatasetsDraw(chart) {
@@ -356,8 +324,7 @@ const crosshairPlugin = {
   },
 };
 
-// Dashed reference lines for the safety thresholds. Labels sit in a margin to the right of
-// the plot (see layout.padding below), so they never cover the data.
+// Dashed reference lines for the safety thresholds. Labels sit in a margin to the right of the plot
 const thresholdPlugin = {
   id: "thresholds",
   beforeDatasetsDraw(chart, args, opts) {
@@ -424,10 +391,9 @@ function createChart(key) {
           boxHeight: 9,
           callbacks: {
             title: (items) => `Window ending ${items[0].label}`,
-            // Value leads, series name follows.
             label: (item) =>
               ` ${fmt(item.parsed.y, cfg.digits)}${cfg.unit}  ${item.dataset.label}`,
-            // Key each row with the same marker shape + color used on the chart.
+            // Key each row with the same marker shape and color used on the chart
             labelColor: (item) => ({
               borderColor: item.dataset.borderColor,
               backgroundColor: item.dataset.borderColor,
@@ -445,7 +411,7 @@ function createChart(key) {
           grid: { color: cssVar("--grid") },
           border: { color: cssVar("--axis") },
           ticks: { color: ink2 },
-          // Make sure both threshold lines are always inside the visible range.
+          // Make sure both threshold lines are always inside the visible range
           afterDataLimits(scale) {
             const values = cfg.lines.map((l) => l.value);
             scale.min = Math.min(scale.min, ...values) - 1;
@@ -457,13 +423,12 @@ function createChart(key) {
   });
 }
 
-/** Push fresh history into one chart and its table view. */
+// puts the history into the chart for display
 function renderChart(key, history, locationOrder) {
   const cfg = CHARTS[key];
   if (!charts[key]) createChart(key);
   const chart = charts[key];
 
-  // Shared X axis: every distinct window end across all locations, oldest first.
   const stamps = [
     ...new Set(
       locationOrder.flatMap((l) =>
@@ -489,7 +454,7 @@ function renderChart(key, history, locationOrder) {
       pointRadius: 5,
       pointHoverRadius: 7,
       pointBackgroundColor: color,
-      pointBorderColor: cssVar("--surface"), // 2px ring keeps overlapping markers legible
+      pointBorderColor: cssVar("--surface"),
       pointBorderWidth: 2,
       spanGaps: true,
       tension: 0,
@@ -504,7 +469,6 @@ function renderChart(key, history, locationOrder) {
   renderTable(cfg, stamps, locationOrder, history);
 }
 
-/** Accessible table view of the same numbers the chart shows. */
 function renderTable(cfg, stamps, locationOrder, history) {
   const wrap = $(cfg.table).querySelector(".table-wrap");
   wrap.replaceChildren();
@@ -524,7 +488,7 @@ function renderTable(cfg, stamps, locationOrder, history) {
         (history.series[l] || []).map((d) => [d.windowEnd, d[cfg.field]]),
       ),
   );
-  // Newest first reads best in a table.
+  // Newest first reads best in a table
   [...stamps].reverse().forEach((stamp) => {
     const row = el("tr");
     row.append(el("td", "", timeOnly(stamp)));
@@ -538,11 +502,9 @@ function renderTable(cfg, stamps, locationOrder, history) {
   wrap.append(table);
 }
 
-// ------------------------------------------------------------------ refresh loop
-
 let secondsLeft = REFRESH_SECONDS;
 let inFlight = false;
-let lastData = null; // { latest, history } kept so a theme change can redraw without refetching
+let lastData = null;
 
 function renderAll({ latest, history }, error) {
   const order = latest.locations.map((l) => l.location);
@@ -582,7 +544,7 @@ async function refresh() {
   }
 }
 
-// Countdown ticks every second; at zero we fetch again.
+// Countdown ticks every second
 setInterval(() => {
   secondsLeft -= 1;
   if (secondsLeft <= 0) refresh();
